@@ -110,11 +110,18 @@ document.addEventListener('click', async e => {
       <div class="big">${pic(+d.show)}<h1 style="color:var(--ink)">${names[+d.show]}</h1></div><button data-close>Hide card</button>`;
     return void (show.hidden = false);
   }
+  if ('mark' in d) {
+    const i = +d.mark, has = !mine.seen.includes(i);
+    show.innerHTML = `<h1 style="color:var(--wine)">${has?'Mark as seen?':'Remove the tick?'}</h1>
+      <div class="big">${pic(i)}<h1 style="color:var(--ink)">${names[i]}</h1></div>
+      <div><button class="wide" data-yes="${i}" data-has="${has?1:''}">${has?'Yes, I have seen it':'Yes, remove it'}</button><button class="wide" data-close>Cancel</button></div>`;
+    return void (show.hidden = false);
+  }
   b.disabled = true;
   try {
     if ('join' in d) keep(await rpc('join_game',{lord:d.join==='1'}));
     if ('rejoin' in d) { const c = document.getElementById('who').value; if (c !== '') keep(await rpc('rejoin',{c:+c})); }
-    if ('mark' in d) await rpc('mark',{t:token,card:+d.mark,has:!mine.seen.includes(+d.mark)});
+    if ('yes' in d) { await rpc('mark',{t:token,card:+d.yes,has:!!d.has}); show.hidden = true; }
     if ('new' in d) {
       if (!d.sure) { d.sure = 1; b.textContent = 'Tap again to wipe the current game'; b.disabled = false; return; }
       await rpc('new_game',{code:document.getElementById('code').value});
