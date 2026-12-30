@@ -1,4 +1,4 @@
-const rooms = ['Drawing Room / Parlour','Dining Room / Pantry','Library / Study','Conservatory / Terrace'];
+const rooms = ['The Billiards Room / The Library','The Parlour / The Conservatory','The Dining Room / The Gallery','The Study / The Drawing Room'];
 const events = [
  ['High Society Alibi','Poshest Victorian accent until the bell. Drop it mid-sentence: 1 sip.'],
  ['Single-Syllable Parlour','One-syllable words only (point at long names on your phone). Slip: 1 sip.'],
@@ -116,7 +116,7 @@ function draw(){
     </article>`;
     if (s.room !== null) {
       h += `<div class="card" style="padding:14px 16px;font-size:14px">
-        <p>You are in the <strong style="color:var(--brass)">${rooms[s.room]}</strong>. Suggest the <strong style="color:var(--brass)">${names[19+2*s.room]}</strong> or the <strong style="color:var(--brass)">${names[20+2*s.room]}</strong>.</p>
+        <p>You are in <strong style="color:var(--brass)">${rooms[s.room]}</strong>. Suggest <strong style="color:var(--brass)">${names[19+2*s.room]}</strong> or <strong style="color:var(--brass)">${names[20+2*s.room]}</strong>.</p>
       </div>`;
     }
     if (s.round === 1) h += '<p style="font-size:12px;color:var(--muted);padding:0 2px">Warm-up: Suggestions only.</p>';
@@ -165,8 +165,10 @@ function draw(){
     h += `<section style="padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">${btn('Heading to Hallway','data-hall',false,'danger')}</section>`;
   }
 
-  const open = panel.querySelector('details')?.open ? 'open' : '';
-  h += '<details '+open+' class="card card-low" style="margin-top:8px"><summary>Host controls</summary><div style="display:flex;flex-direction:column;gap:8px;padding-top:12px">';
+  const open = panel.querySelector('#host')?.open ? 'open' : '';
+  const old = panel.querySelector('#rules');
+  h += rulesCard(old ? old.open : p === 'lobby');
+  h += '<details id="host" '+open+' class="card card-low" style="margin-top:8px"><summary>Host controls</summary><div style="display:flex;flex-direction:column;gap:8px;padding-top:12px">';
   if (!code) h += '<input id="hcode" type="password" placeholder="Host code" class="field">' + btn('Unlock','data-unlock',false,'secondary');
   else if (s.accuser !== null) h += btn('Cancel stuck accusation','data-host="unstick"',false,'secondary');
   else if (p !== 'over') h += btn({lobby:'Start round 1', move:'Round Begins', round:s.round<12?'Next move phase':'Go to final guesses', finale:'Open the envelope'}[p], 'data-host="next"', false, 'secondary');

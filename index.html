@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Blackwood Affair</title>
+<title>The Bishop’s Affair</title>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&amp;family=Proza+Libre:wght@400;600&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
 <style data-stitch-css-vh="a34bad7efee253a1===
   :root {
@@ -457,10 +457,10 @@ const people = [
  ['Sir Gideon Mercer','In Cairo I wrestled worse than this before breakfast.'],
  ['Dr. Julian Ravenscroft','I arrived with a medical bag purely out of professional optimism.']];
 const names = [...people.map(p=>p[0]),'Candlestick','Rope','Wrench','Letter Opener','Leather Belt','Silk Scarf','Decanter',
- 'Drawing Room','Parlour','Dining Room','Pantry','Library','Study','Conservatory','Terrace'];
-const icons = [...'👒👑🪭🌿🧪📜🃏👻🥃🗝🗡🩺🕯🪢🔧✉👖🧣🍷🛋🫖🍽🥫📚🖋🪴🌳'.match(/\p{Extended_Pictographic}/gu)];
+ 'The Billiards Room','The Library','The Parlour','The Conservatory','The Dining Room','The Gallery','The Study','The Drawing Room'];
+const icons = [...'👒👑🪭🌿🧪📜🃏👻🥃🗝🗡🩺🕯🪢🔧✉👖🧣🍷🎱📚🫖🪴🍽🖼🖋🛋'.match(/\p{Extended_Pictographic}/gu)];
 // Card art lives in static/images, listed in the same order as names.
-const files = '00_lady_beatrice_bellwether 01_duchess_clara_ashworth 02_countess_evelyn_vance 03_baroness_fiona_blackwood 04_dame_harriet_sterling 05_miss_imogen_thorne 06_lord_alistair_finch 07_duke_arthur_pendelton 08_earl_barnaby_hargreaves 09_baron_cedric_holloway 10_sir_gideon_mercer 11_dr_julian_ravenscroft 12_candlestick 13_coiled_rope 14_wrench 15_letter_opener 16_coiled_leather_belt 17_silk_scarf 18_crystal_decanter 19_drawing_room 20_parlour_with_tea_table 21_dining_room 22_pantry_stocked_shelves 23_library_tall_bookshelves 24_study_writing_desk 25_conservatory_glass_roof 26_terrace_stone_balustrade'.split(' ');
+const files = '00_lady_beatrice_bellwether 01_duchess_clara_ashworth 02_countess_evelyn_vance 03_baroness_fiona_blackwood 04_dame_harriet_sterling 05_miss_imogen_thorne 06_lord_alistair_finch 07_duke_arthur_pendelton 08_earl_barnaby_hargreaves 09_baron_cedric_holloway 10_sir_gideon_mercer 11_dr_julian_ravenscroft 12_candlestick 13_coiled_rope 14_wrench 15_letter_opener 16_coiled_leather_belt 17_silk_scarf 18_crystal_decanter 27_billiards_room 23_library_tall_bookshelves 20_parlour_with_tea_table 25_conservatory_glass_roof 21_dining_room 28_gallery 24_study_writing_desk 19_drawing_room'.split(' ');
 const pic = i => `<div class="pic"><img src="static/images/${files[i]}.jpeg" alt="" onerror="this.replaceWith(document.createTextNode('${icons[i]}'))"></div>`;
 
 const app = document.getElementById('app'), show = document.getElementById('show');
@@ -487,14 +487,31 @@ async function load(){
   }
 }
 
+const rules = [
+ ['Goal','Work out the murderer, the weapon and the room in the envelope. Even the murderer doesn’t know.'],
+ ['Manners','Address people by title and surname before speaking to them. A real first name costs 1 sip.'],
+ ['Move (45 seconds)','Go to a room with space (3 at most), ideally a new one, and tap it.'],
+ ['Suggest (2:45)','Take turns clockwise. Name any suspect, any weapon and one of your room’s two names. Both others answer: Show one matching ticked card, or say “Pass”. If it’s already known, show another match if you have one. Tick what you’re shown.'],
+ ['Speakeasy','Everyone in the named room drinks 1 sip.'],
+ ['Gossip (even rounds)','Ask someone in your room. You get up to 2 cards new to you, or one random clue if they have nothing new.'],
+ ['Events (odd rounds from 3)','Follow the parlour rule until the bell.'],
+ ['Alibis','If you are accused, shout your alibi.'],
+ ['Accusing','Tap Heading to Hallway. You get one try. Right: everyone else takes 1 shot and you hand out 3 bonus shots. Wrong: 2 shots and the dunce hat, with no more Suggestions or early accusations.'],
+ ['The end','After round 12, everyone locks a final guess. Wrong: 1 shot. The murderer takes 1 extra shot (water or non-alcoholic is fine).']];
+const rulesCard = open => `<details id="rules" ${open?'open':''} class="card card-low"><summary>Rules</summary>
+  <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px;font-size:14px">
+    <p><em>The Bishop lies dead in his own palace, and supper is barely cold. Twelve distinguished guests remain, each with an alibi and at least one of them with something to hide. Find the culprit before they toast their escape.</em></p>
+    ${rules.map(([t,x])=>`<p><strong style="color:var(--brass)">${t}.</strong> ${x}</p>`).join('')}
+  </div></details>`;
+
 function join(taken){
   const key = 'join' + taken; if (key === last) return; last = key;
-  const open = app.querySelector('details')?.open, typed = document.getElementById('code')?.value || '';
+  const open = app.querySelector('#host')?.open, rulesOpen = app.querySelector('#rules')?.open, typed = document.getElementById('code')?.value || '';
   app.innerHTML = `
     <header class="join-hero">
       <span class="eyebrow">A Parlour Mystery</span>
-      <h1 class="display-title">The Blackwood Affair</h1>
-      <p style="color:var(--muted);font-size:14px">Lord Blackwood is dead. Who will you be tonight?</p>
+      <h1 class="display-title">The Bishop’s Affair</h1>
+      <p style="color:var(--muted);font-size:14px">The Bishop has been murdered in his own palace. Who will you be tonight?</p>
     </header>
     <section class="card">
       <div class="grid-2">
@@ -510,14 +527,15 @@ function join(taken){
       </select>
       <button class="btn btn-outline-brass" data-rejoin>Rejoin as this character</button>
     </section>
-    <details class="card card-low">
+    ${rulesCard(rulesOpen)}
+    <details id="host" class="card card-low">
       <summary>Host controls</summary>
       <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px">
         <input id="code" type="password" placeholder="Host code" class="field">
         <button class="btn btn-danger" data-new>Start a new game</button>
       </div>
     </details>`;
-  app.querySelector('details').open = !!open; document.getElementById('code').value = typed;
+  app.querySelector('#host').open = !!open; document.getElementById('code').value = typed;
 }
 
 let mine;
