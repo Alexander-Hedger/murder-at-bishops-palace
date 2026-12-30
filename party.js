@@ -175,6 +175,7 @@ function draw(){
   if (!code) h += '<input id="hcode" type="password" placeholder="Host code" class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface border border-outline-variant text-on-surface text-sm">' + btn('Unlock','data-unlock',false,'secondary');
   else if (s.accuser !== null) h += btn('Cancel stuck accusation','data-host="unstick"',false,'secondary');
   else if (p !== 'over') h += btn({lobby:'Start round 1', move:'Round Begins', round:s.round<12?'Next move phase':'Go to final guesses', finale:'Open the envelope'}[p], 'data-host="next"', false, 'secondary');
+  if (code) h += btn('Start a new game','data-restart',false,'danger');
   panel.innerHTML = h + '</div></details><p id="pmsg" class="text-error text-sm empty:hidden"></p>';
   tick();
 }
@@ -192,10 +193,15 @@ document.addEventListener('click', async e => {
   const d = b.dataset;
   if (d.tab) return tab(d.tab);
   if (!panel.contains(b)) return;
-  const confirmFirst = 'hall' in d || 'guess' in d || d.host;
-  if (confirmFirst && !d.sure) { d.sure = 1; b.textContent = 'Tap again to confirm'; return; }
+  const confirmFirst = 'hall' in d || 'guess' in d || 'restart' in d || d.host;
+  if (confirmFirst && !d.sure) { d.sure = 1; b.textContent = 'restart' in d ? 'Tap again to wipe this game' : 'Tap again to confirm'; return; }
   try {
     if ('unlock' in d) { saveCode(document.getElementById('hcode').value); draw(); }
+    if ('restart' in d) {
+      await rpc('new_game', {code});
+      keep(null); s = null; sig = ''; last = '';
+      await load();
+    }
     if (d.room) await rpc('claim_room', {t:token, r:+d.room});
     if (d.host) await rpc('host', {code, act:d.host, seen_phase:s.phase, seen_round:s.round});
     if ('hall' in d) await rpc('head_to_hallway', {t:token});
