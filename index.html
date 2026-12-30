@@ -506,7 +506,7 @@ const rulesCard = open => `<details id="rules" ${open?'open':''} class="card car
 
 function join(taken){
   const key = 'join' + taken; if (key === last) return; last = key;
-  const open = app.querySelector('#host')?.open, rulesOpen = app.querySelector('#rules')?.open, typed = document.getElementById('code')?.value || '';
+  const open = app.querySelector('#host')?.open, rulesOpen = app.querySelector('#rules')?.open, typed = document.getElementById('code')?.value || '', typedName = document.getElementById('pname')?.value || '';
   app.innerHTML = `
     <header class="join-hero">
       <span class="eyebrow">A Parlour Mystery</span>
@@ -514,6 +514,7 @@ function join(taken){
       <p style="color:var(--muted);font-size:14px">The Bishop has been murdered in his own palace. Who will you be tonight?</p>
     </header>
     <section class="card">
+      <input id="pname" class="field" maxlength="20" placeholder="Your first name" autocomplete="given-name">
       <div class="grid-2">
         <button class="btn btn-primary" data-join="0">Lady</button>
         <button class="btn btn-primary" data-join="1">Lord</button>
@@ -536,9 +537,11 @@ function join(taken){
       </div>
     </details>`;
   app.querySelector('#host').open = !!open; document.getElementById('code').value = typed;
+  document.getElementById('pname').value = typedName;
 }
 
 let mine;
+const esc = x => x.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 function cards(me){
   mine = me;
   const key = JSON.stringify(me); if (key === last) return; last = key;
@@ -548,7 +551,10 @@ function cards(me){
       ${pic(i)}
       <button class="name" data-mark="${i}" ${start?'disabled':''} aria-pressed="${s}">
         <span class="material-symbols-outlined" style="font-size:20px;color:${s?'var(--brass)':'var(--muted)'};${s?"font-variation-settings:'FILL' 1;":''}" aria-hidden="true">${start?'lock':s?'check_box':'check_box_outline_blank'}</span>
-        <span class="card-title">${names[i]}</span>
+        <span style="display:flex;flex-direction:column;min-width:0;text-align:left">
+          <span class="card-title">${names[i]}</span>
+          ${i<12 && me.guests?.[i] ? `<span style="font-size:12px;color:var(--muted)">${esc(me.guests[i])}</span>` : ''}
+        </span>
       </button>
       ${s?`<button class="show-btn" data-show="${i}">Show</button>`:''}
     </div>`;
@@ -615,7 +621,11 @@ document.addEventListener('click', async e => {
   }
   b.disabled = true;
   try {
-    if ('join' in d) keep(await rpc('join_game',{lord:d.join==='1'}));
+    if ('join' in d) {
+      const pname = document.getElementById('pname').value.trim();
+      if (!pname) { document.getElementById('msg').textContent = 'Enter your first name'; b.disabled = false; return; }
+      keep(await rpc('join_game',{lord:d.join==='1', pname}));
+    }
     if ('rejoin' in d) { const c = document.getElementById('who').value; if (c !== '') keep(await rpc('rejoin',{c:+c})); }
     if ('yes' in d) { await rpc('mark',{t:token,card:+d.yes,has:!!d.has}); show.hidden = true; }
     if ('new' in d) {
