@@ -2,71 +2,442 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Blackwood Affair</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
-tailwind.config = {
-  theme: {
-    extend: {
-      colors: {
-        'primary': '#d1a54a',
-        'on-primary': '#261900',
-        'secondary': '#7a2030',
-        'on-secondary': '#ffeced',
-        'secondary-container': '#4d121d',
-        'on-secondary-container': '#ffdadb',
-        'surface': '#1c2a23',
-        'surface-container-low': '#15211b',
-        'surface-container': '#25332c',
-        'surface-container-high': '#314038',
-        'on-surface': '#eee4ca',
-        'on-surface-variant': '#c8beaa',
-        'paper': '#eee4ca',
-        'on-paper': '#231b14',
-        'outline': '#8b7e65',
-        'outline-variant': '#3b4a42',
-        'error': '#ffb4a8',
-        'on-error': '#410002',
-      },
-      fontFamily: {
-        'display': ['"IM Fell English"', 'Georgia', 'serif'],
-        'headline': ['"IM Fell English"', 'Georgia', 'serif'],
-        'title': ['"Proza Libre"', 'sans-serif'],
-        'body': ['"Proza Libre"', 'sans-serif'],
-        'label': ['"Proza Libre"', 'sans-serif'],
-        'mono': ['"Spline Sans Mono"', 'monospace'],
-      },
-    },
-  },
-};
-</script>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&amp;family=Proza+Libre:wght@400;600&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-<style>
-  :root { color-scheme: dark; }
-  body {
-    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px);
+<style data-stitch-css-vh="a34bad7efee253a1===
+  :root {
+    color-scheme: dark;
+    --bg: #1c2a23;
+    --surface-low: #15211b;
+    --surface: #25332c;
+    --surface-high: #314038;
+    --paper: #eee4ca;
+    --ink: #231b14;
+    --brass: #d1a54a;
+    --brass-ink: #261900;
+    --wine: #7a2030;
+    --wine-ink: #ffeced;
+    --wine-bg: #4d121d;
+    --wine-text: #ffdadb;
+    --muted: #c8beaa;
+    --border: #3b4a42;
+    --outline: #8b7e65;
+    --error: #ffb4a8;
   }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--paper);
+    font: 15px/1.45 &#39;Proza Libre&#39;, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px);
+    min-height: 100vh;
+  }
+  h1, h2, h3, p { margin: 0; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  [hidden] { display: none !important; }
   .material-symbols-outlined {
     display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
     box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
   }
-  [hidden] { display: none !important; }
+  .shell {
+    width: 100%; max-width: 460px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  /* Tabs */
+  .tabs-bar {
+    position: sticky; top: 0; z-index: 20; background: var(--bg);
+    width: 100%; max-width: 460px; margin: 0 auto 16px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .tablist {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+    border-radius: 8px; background: var(--surface-low); border: 1px solid var(--border);
+  }
+  .tab-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 8px 12px; border-radius: 6px; border: 0;
+    background: transparent; color: var(--muted);
+    font-size: 14px; font-weight: 600; transition: background 120ms ease-out, color 120ms ease-out;
+  }
+  .tab-btn:hover { color: var(--paper); }
+  .tab-btn.active { background: var(--brass); color: var(--brass-ink); }
+  /* Medallions */
   .pic {
-    width: 36px; height: 36px; border-radius: 9999px; border: 1px solid #d1a54a;
-    background: #eee4ca; color: #231b14; overflow: hidden; flex-shrink: 0;
+    width: 36px; height: 36px; border-radius: 9999px; border: 1px solid var(--brass);
+    background: var(--paper); color: var(--ink); overflow: hidden; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1;
   }
   .pic img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
   .hero-pic .pic { width: 84px; height: 84px; border-width: 2px; font-size: 42px; }
-  .mini-pic .pic { width: 56px; height: 56px; border-color: #7a2030; font-size: 28px; }
-  .whisper .pic { width: 140px; height: 140px; font-size: 70px; }
+  .mini-pic .pic { width: 56px; height: 56px; border-color: var(--wine); font-size: 28px; }
+  .whisper .pic { width: 140px; height: 140px; border-width: 2px; font-size: 70px; }
   .big .pic { width: 220px; height: 220px; border-width: 2px; font-size: 110px; }
+  /* Cards &amp; Sections */
+  .card {
+    padding: 16px; border-radius: 12px; background: var(--surface);
+    border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-low { background: var(--surface-low); }
+  .card-wine { background: var(--wine-bg); border-color: var(--wine); color: var(--wine-text); }
+  .card-brass { border-color: var(--brass); }
+  .eyebrow {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--brass);
+  }
+  .eyebrow-muted { color: var(--muted); }
+  .display-title {
+    font-family: &#39;IM Fell English&#39;, Georgia, serif; font-weight: 400;
+    color: var(--brass); line-height: 1.15;
+  }
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 1px solid var(--brass); padding-bottom: 4px;
+  }
+  .sec-head h2 {
+    font-family: &#39;IM Fell English&#39;, Georgia, serif; font-size: 22px;
+    font-weight: 400; color: var(--brass);
+  }
+  .mono-pill {
+    font-family: &#39;Spline Sans Mono&#39;, monospace; font-size: 12px; font-weight: 500;
+    font-variant-numeric: tabular-nums; color: var(--muted);
+  }
+  .badge-pill {
+    flex-shrink: 0; padding: 4px 10px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-family: &#39;Spline Sans Mono&#39;, monospace; font-size: 12px; font-weight: 500;
+    font-variant-numeric: tabular-nums; color: var(--brass);
+  }
+  /* Buttons &amp; Inputs */
+  .btn {
+    width: 100%; min-height: 46px; padding: 10px 16px; border-radius: 8px;
+    font-size: 14px; font-weight: 600; border: 1px solid transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity 120ms ease-out, border-color 120ms ease-out;
+  }
+  .btn:hover:not(:disabled) { opacity: 0.92; }
+  .btn-primary { background: var(--brass); color: var(--brass-ink); }
+  .btn-secondary { background: var(--surface); color: var(--brass); border-color: var(--border); }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--brass); }
+  .btn-outline-brass { background: var(--surface-high); color: var(--brass); border-color: var(--brass); }
+  .btn-danger { background: var(--wine); color: var(--wine-ink); border-color: var(--outline); }
+  .field {
+    width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 8px;
+    background: var(--surface-low); border: 1px solid var(--border);
+    color: var(--paper); font-size: 14px;
+  }
+  .field::placeholder { color: var(--muted); }
+  /* Join */
+  .join-hero { text-align: center; padding: 16px 0 8px; display: flex; flex-direction: column; gap: 8px; }
+  .join-hero h1 { font-size: 34px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* My Cards Ledger */
+  .dossier { display: flex; align-items: center; gap: 16px; }
+  .dossier-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .dossier-body h1 { font-size: 24px; }
+  .quote { font-family: &#39;IM Fell English&#39;, Georgia, serif; font-style: italic; font-size: 14px; color: var(--muted); line-height: 1.35; }
+  .ledger {
+    border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .row:last-child { border-bottom: 0; }
+  .row.is-start { background: var(--surface-high); }
+  .row .name {
+    flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent;
+    display: flex; align-items: center; gap: 10px; text-align: left; font-size: 15px;
+  }
+  .row .name:disabled { opacity: 1; cursor: default; }
+  .row .card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row.is-start .card-title { font-weight: 600; color: var(--brass); }
+  .row.seen:not(.is-start) .card-title { color: var(--muted); text-decoration: line-through; }
+  .show-btn {
+    flex-shrink: 0; min-height: 38px; padding: 6px 14px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface-low); color: var(--brass);
+    font-size: 12px; font-weight: 600;
+  }
+  .row.is-start .show-btn { border-color: var(--brass); background: var(--surface); }
+  .show-btn:hover { border-color: var(--brass); }
+  /* This Round */
+  .round-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+  }
+  .round-banner h1 { font-size: 24px; }
+  .clock-pill {
+    padding: 6px 12px; border-radius: 8px; background: var(--surface-low);
+    border: 1px solid var(--brass); display: inline-flex; align-items: center; gap: 6px;
+    font-family: &#39;Spline Sans Mono&#39;, monospace; font-size: 18px; font-weight: 600;
+    color: var(--brass); font-variant-numeric: tabular-nums;
+  }
+  .room-card {
+    min-height: 92px; padding: 14px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .room-card.active { background: var(--surface-high); border-color: var(--brass); }
+  .room-card:hover:not(:disabled) { border-color: var(--brass); }
+  .room-name { font-size: 14px; font-weight: 600; color: var(--paper); line-height: 1.25; }
+  .room-card.active .room-name { color: var(--brass); }
+  .room-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .room-card.active .room-foot { color: var(--brass); }
+  /* Overlays */
+  #show {
+    position: fixed; inset: 0; z-index: 50; background: var(--paper); color: var(--ink);
+    padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);
+    display: flex; overflow-y: auto;
+  }
+  .card-frame {
+    margin: auto; flex-shrink: 0; width: 100%; max-width: 360px; min-height: 82vh;
+    padding: 24px; border-radius: 12px; border: 2px solid var(--wine);
+    background: var(--paper); color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    text-align: center; gap: 16px;
+  }
+  .paper-title { font-family: &#39;IM Fell English&#39;, Georgia, serif; font-weight: 400; color: var(--ink); font-size: 28px; }
+  .paper-sub { font-family: &#39;IM Fell English&#39;, Georgia, serif; font-weight: 400; color: var(--wine); font-size: 22px; }
+  .btn-paper-outline {
+    width: 100%; min-height: 48px; padding: 12px 20px; border-radius: 8px;
+    border: 2px solid var(--wine); background: var(--paper); color: var(--wine);
+    font-size: 14px; font-weight: 600;
+  }
+  .btn-paper-fill {
+    width: 100%; min-height: 48px; padding: 12px 20px; border-radius: 8px;
+    border: 2px solid var(--wine); background: var(--wine); color: var(--wine-ink);
+    font-size: 14px; font-weight: 600;
+  }
+  .err { color: var(--error); font-size: 13px; }
+  .err:empty { display: none; }
+  details summary { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); cursor: pointer; user-select: none; }
+">
+  :root {
+    color-scheme: dark;
+    --bg: #1c2a23;
+    --surface-low: #15211b;
+    --surface: #25332c;
+    --surface-high: #314038;
+    --paper: #eee4ca;
+    --ink: #231b14;
+    --brass: #d1a54a;
+    --brass-ink: #261900;
+    --wine: #7a2030;
+    --wine-ink: #ffeced;
+    --wine-bg: #4d121d;
+    --wine-text: #ffdadb;
+    --muted: #c8beaa;
+    --border: #3b4a42;
+    --outline: #8b7e65;
+    --error: #ffb4a8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--paper);
+    font: 15px/1.45 'Proza Libre', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px);
+    min-height: 884px;
+  }
+  h1, h2, h3, p { margin: 0; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  [hidden] { display: none !important; }
+  .material-symbols-outlined {
+    display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+    box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+  }
+  .shell {
+    width: 100%; max-width: 460px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  /* Tabs */
+  .tabs-bar {
+    position: sticky; top: 0; z-index: 20; background: var(--bg);
+    width: 100%; max-width: 460px; margin: 0 auto 16px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .tablist {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+    border-radius: 8px; background: var(--surface-low); border: 1px solid var(--border);
+  }
+  .tab-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 8px 12px; border-radius: 6px; border: 0;
+    background: transparent; color: var(--muted);
+    font-size: 14px; font-weight: 600; transition: background 120ms ease-out, color 120ms ease-out;
+  }
+  .tab-btn:hover { color: var(--paper); }
+  .tab-btn.active { background: var(--brass); color: var(--brass-ink); }
+  /* Medallions */
+  .pic {
+    width: 36px; height: 36px; border-radius: 9999px; border: 1px solid var(--brass);
+    background: var(--paper); color: var(--ink); overflow: hidden; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1;
+  }
+  .pic img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
+  .hero-pic .pic { width: 84px; height: 84px; border-width: 2px; font-size: 42px; }
+  .mini-pic .pic { width: 56px; height: 56px; border-color: var(--wine); font-size: 28px; }
+  .whisper .pic { width: 140px; height: 140px; border-width: 2px; font-size: 70px; }
+  .big .pic { width: 220px; height: 220px; border-width: 2px; font-size: 110px; }
+  /* Cards & Sections */
+  .card {
+    padding: 16px; border-radius: 12px; background: var(--surface);
+    border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-low { background: var(--surface-low); }
+  .card-wine { background: var(--wine-bg); border-color: var(--wine); color: var(--wine-text); }
+  .card-brass { border-color: var(--brass); }
+  .eyebrow {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--brass);
+  }
+  .eyebrow-muted { color: var(--muted); }
+  .display-title {
+    font-family: 'IM Fell English', Georgia, serif; font-weight: 400;
+    color: var(--brass); line-height: 1.15;
+  }
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 1px solid var(--brass); padding-bottom: 4px;
+  }
+  .sec-head h2 {
+    font-family: 'IM Fell English', Georgia, serif; font-size: 22px;
+    font-weight: 400; color: var(--brass);
+  }
+  .mono-pill {
+    font-family: 'Spline Sans Mono', monospace; font-size: 12px; font-weight: 500;
+    font-variant-numeric: tabular-nums; color: var(--muted);
+  }
+  .badge-pill {
+    flex-shrink: 0; padding: 4px 10px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-family: 'Spline Sans Mono', monospace; font-size: 12px; font-weight: 500;
+    font-variant-numeric: tabular-nums; color: var(--brass);
+  }
+  /* Buttons & Inputs */
+  .btn {
+    width: 100%; min-height: 46px; padding: 10px 16px; border-radius: 8px;
+    font-size: 14px; font-weight: 600; border: 1px solid transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity 120ms ease-out, border-color 120ms ease-out;
+  }
+  .btn:hover:not(:disabled) { opacity: 0.92; }
+  .btn-primary { background: var(--brass); color: var(--brass-ink); }
+  .btn-secondary { background: var(--surface); color: var(--brass); border-color: var(--border); }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--brass); }
+  .btn-outline-brass { background: var(--surface-high); color: var(--brass); border-color: var(--brass); }
+  .btn-danger { background: var(--wine); color: var(--wine-ink); border-color: var(--outline); }
+  .field {
+    width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 8px;
+    background: var(--surface-low); border: 1px solid var(--border);
+    color: var(--paper); font-size: 14px;
+  }
+  .field::placeholder { color: var(--muted); }
+  /* Join */
+  .join-hero { text-align: center; padding: 16px 0 8px; display: flex; flex-direction: column; gap: 8px; }
+  .join-hero h1 { font-size: 34px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* My Cards Ledger */
+  .dossier { display: flex; align-items: center; gap: 16px; }
+  .dossier-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .dossier-body h1 { font-size: 24px; }
+  .quote { font-family: 'IM Fell English', Georgia, serif; font-style: italic; font-size: 14px; color: var(--muted); line-height: 1.35; }
+  .ledger {
+    border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .row:last-child { border-bottom: 0; }
+  .row.is-start { background: var(--surface-high); }
+  .row .name {
+    flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent;
+    display: flex; align-items: center; gap: 10px; text-align: left; font-size: 15px;
+  }
+  .row .name:disabled { opacity: 1; cursor: default; }
+  .row .card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row.is-start .card-title { font-weight: 600; color: var(--brass); }
+  .row.seen:not(.is-start) .card-title { color: var(--muted); text-decoration: line-through; }
+  .show-btn {
+    flex-shrink: 0; min-height: 38px; padding: 6px 14px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface-low); color: var(--brass);
+    font-size: 12px; font-weight: 600;
+  }
+  .row.is-start .show-btn { border-color: var(--brass); background: var(--surface); }
+  .show-btn:hover { border-color: var(--brass); }
+  /* This Round */
+  .round-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+  }
+  .round-banner h1 { font-size: 24px; }
+  .clock-pill {
+    padding: 6px 12px; border-radius: 8px; background: var(--surface-low);
+    border: 1px solid var(--brass); display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'Spline Sans Mono', monospace; font-size: 18px; font-weight: 600;
+    color: var(--brass); font-variant-numeric: tabular-nums;
+  }
+  .room-card {
+    min-height: 92px; padding: 14px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .room-card.active { background: var(--surface-high); border-color: var(--brass); }
+  .room-card:hover:not(:disabled) { border-color: var(--brass); }
+  .room-name { font-size: 14px; font-weight: 600; color: var(--paper); line-height: 1.25; }
+  .room-card.active .room-name { color: var(--brass); }
+  .room-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .room-card.active .room-foot { color: var(--brass); }
+  /* Overlays */
+  #show {
+    position: fixed; inset: 0; z-index: 50; background: var(--paper); color: var(--ink);
+    padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);
+    display: flex; overflow-y: auto;
+  }
+  .card-frame {
+    margin: auto; flex-shrink: 0; width: 100%; max-width: 360px; min-height: 724px;
+    padding: 24px; border-radius: 12px; border: 2px solid var(--wine);
+    background: var(--paper); color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    text-align: center; gap: 16px;
+  }
+  .paper-title { font-family: 'IM Fell English', Georgia, serif; font-weight: 400; color: var(--ink); font-size: 28px; }
+  .paper-sub { font-family: 'IM Fell English', Georgia, serif; font-weight: 400; color: var(--wine); font-size: 22px; }
+  .btn-paper-outline {
+    width: 100%; min-height: 48px; padding: 12px 20px; border-radius: 8px;
+    border: 2px solid var(--wine); background: var(--paper); color: var(--wine);
+    font-size: 14px; font-weight: 600;
+  }
+  .btn-paper-fill {
+    width: 100%; min-height: 48px; padding: 12px 20px; border-radius: 8px;
+    border: 2px solid var(--wine); background: var(--wine); color: var(--wine-ink);
+    font-size: 14px; font-weight: 600;
+  }
+  .err { color: var(--error); font-size: 13px; }
+  .err:empty { display: none; }
+  details summary { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); cursor: pointer; user-select: none; }
 </style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased min-h-screen">
-<main id="app" class="w-full max-w-[460px] mx-auto flex flex-col gap-5">
-  <p class="text-on-surface-variant text-sm text-center py-8">Loading…</p>
+<body>
+<main id="app" class="shell">
+  <p style="color:var(--muted);text-align:center;padding:32px 0">Loading…</p>
 </main>
-<div id="show" hidden class="fixed inset-0 z-50 bg-paper text-on-paper p-6 flex overflow-y-auto"></div>
+<div id="show" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Fill these in from Supabase. Use the publishable (anon) key only.
@@ -112,7 +483,7 @@ async function load(){
     }
     join(await rpc('claimed'));
   } catch (e) {
-    if (!last) app.innerHTML = '<p class="text-error text-sm p-4 rounded-md bg-surface-container border border-outline-variant">Could not reach the game. Check your signal; retrying.</p>';
+    if (!last) app.innerHTML = '<p class="card err">Could not reach the game. Check your signal; retrying.</p>';
   }
 }
 
@@ -120,30 +491,30 @@ function join(taken){
   const key = 'join' + taken; if (key === last) return; last = key;
   const open = app.querySelector('details')?.open, typed = document.getElementById('code')?.value || '';
   app.innerHTML = `
-    <header class="text-center pt-4 pb-2 flex flex-col gap-2">
-      <span class="font-label text-xs tracking-widest uppercase text-primary">A Parlour Mystery</span>
-      <h1 class="font-display text-4xl text-primary leading-tight">The Blackwood Affair</h1>
-      <p class="font-body text-sm text-on-surface-variant max-w-xs mx-auto">Lord Blackwood is dead. Who will you be tonight?</p>
+    <header class="join-hero">
+      <span class="eyebrow">A Parlour Mystery</span>
+      <h1 class="display-title">The Blackwood Affair</h1>
+      <p style="color:var(--muted);font-size:14px">Lord Blackwood is dead. Who will you be tonight?</p>
     </header>
-    <section class="p-4 rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-3">
-      <div class="grid grid-cols-2 gap-3">
-        <button class="min-h-[52px] px-4 py-3 rounded-lg bg-primary text-on-primary font-label font-semibold text-base hover:opacity-90 active:scale-[0.98] transition" data-join="0">Lady</button>
-        <button class="min-h-[52px] px-4 py-3 rounded-lg bg-primary text-on-primary font-label font-semibold text-base hover:opacity-90 active:scale-[0.98] transition" data-join="1">Lord</button>
+    <section class="card">
+      <div class="grid-2">
+        <button class="btn btn-primary" data-join="0">Lady</button>
+        <button class="btn btn-primary" data-join="1">Lord</button>
       </div>
-      <p id="msg" class="text-error text-sm text-center empty:hidden"></p>
+      <p id="msg" class="err" style="text-align:center"></p>
     </section>
-    <section class="p-4 rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-3">
-      <h2 class="font-headline text-xl text-primary border-b border-outline-variant pb-1">Already playing?</h2>
-      <select id="who" class="w-full min-h-[46px] px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body text-sm">
+    <section class="card">
+      <div class="sec-head"><h2>Already playing?</h2></div>
+      <select id="who" class="field">
         ${taken.map(c=>`<option value="${c}">${people[c][0]}</option>`).join('')}
       </select>
-      <button class="w-full min-h-[46px] px-4 py-2 rounded-lg border border-primary bg-surface-container-high text-primary font-label font-semibold text-sm hover:opacity-90 transition" data-rejoin>Rejoin as this character</button>
+      <button class="btn btn-outline-brass" data-rejoin>Rejoin as this character</button>
     </section>
-    <details class="p-4 rounded-xl bg-surface-container-low border border-outline-variant">
-      <summary class="font-label text-xs uppercase tracking-wider text-on-surface-variant cursor-pointer select-none">Host controls</summary>
-      <div class="flex flex-col gap-3 pt-3">
-        <input id="code" type="password" placeholder="Host code" class="w-full min-h-[46px] px-3 py-2 rounded-lg bg-surface border border-outline-variant text-on-surface font-body text-sm placeholder:text-on-surface-variant">
-        <button class="w-full min-h-[46px] px-4 py-2 rounded-lg bg-secondary text-on-secondary border border-outline font-label font-semibold text-sm hover:opacity-90 transition" data-new>Start a new game</button>
+    <details class="card card-low">
+      <summary>Host controls</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px">
+        <input id="code" type="password" placeholder="Host code" class="field">
+        <button class="btn btn-danger" data-new>Start a new game</button>
       </div>
     </details>`;
   app.querySelector('details').open = !!open; document.getElementById('code').value = typed;
@@ -155,45 +526,43 @@ function cards(me){
   const key = JSON.stringify(me); if (key === last) return; last = key;
   const row = i => {
     const s = me.seen.includes(i), start = me.start.includes(i);
-    return `<div class="row ${s?'seen':''} flex items-center gap-3 px-4 py-2.5 ${start?'bg-surface-container-high':''}">
+    return `<div class="row ${s?'seen':''} ${start?'is-start':''}">
       ${pic(i)}
-      <button class="name flex-1 min-w-0 text-left min-h-[44px] flex items-center gap-2.5" data-mark="${i}" ${start?'disabled':''} aria-pressed="${s}">
-        <span class="material-symbols-outlined text-[20px] ${s?'text-primary':'text-on-surface-variant'}" style="${s?"font-variation-settings:'FILL' 1;":''}" aria-hidden="true">${start?'lock':s?'check_box':'check_box_outline_blank'}</span>
-        <span class="truncate text-[15px] ${start?'font-semibold text-primary':s?'text-on-surface-variant line-through':'text-on-surface'}">${names[i]}</span>
+      <button class="name" data-mark="${i}" ${start?'disabled':''} aria-pressed="${s}">
+        <span class="material-symbols-outlined" style="font-size:20px;color:${s?'var(--brass)':'var(--muted)'};${s?"font-variation-settings:'FILL' 1;":''}" aria-hidden="true">${start?'lock':s?'check_box':'check_box_outline_blank'}</span>
+        <span class="card-title">${names[i]}</span>
       </button>
-      ${s?`<button class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded border ${start?'border-primary bg-surface-container text-primary':'border-outline-variant bg-surface-container-low text-primary hover:border-primary'} font-label text-xs font-semibold" data-show="${i}">Show</button>`:''}
+      ${s?`<button class="show-btn" data-show="${i}">Show</button>`:''}
     </div>`;
   };
   const group = (title,a,b) => {
     const count = names.slice(a,b).filter((_,k)=>me.seen.includes(a+k)).length;
-    return `<section class="flex flex-col gap-2">
-      <div class="flex items-baseline justify-between border-b border-primary pb-1">
-        <h2 class="font-headline text-2xl text-primary">${title}</h2>
-        <span class="font-mono text-xs text-on-surface-variant tabular-nums">${count} / ${b-a}</span>
+    return `<section style="display:flex;flex-direction:column;gap:8px">
+      <div class="sec-head">
+        <h2>${title}</h2>
+        <span class="mono-pill">${count} / ${b-a}</span>
       </div>
-      <div class="flex flex-col divide-y divide-outline-variant rounded-xl bg-surface-container border border-outline-variant overflow-hidden">
-        ${names.slice(a,b).map((_,k)=>row(a+k)).join('')}
-      </div>
+      <div class="ledger">${names.slice(a,b).map((_,k)=>row(a+k)).join('')}</div>
     </section>`;
   };
   app.innerHTML = `
-    <section class="p-4 rounded-xl bg-surface-container border border-outline-variant flex items-center gap-4">
-      <div class="hero-pic shrink-0">${pic(me.chr)}</div>
-      <div class="flex flex-col gap-1 min-w-0">
-        <span class="font-label text-[11px] font-semibold uppercase tracking-wider text-primary">Your Identity</span>
-        <h1 class="font-display text-2xl text-primary leading-tight">${people[me.chr][0]}</h1>
-        <p class="font-display italic text-sm text-on-surface-variant leading-snug">“${people[me.chr][1]}”</p>
+    <section class="card dossier" style="flex-direction:row">
+      <div class="hero-pic">${pic(me.chr)}</div>
+      <div class="dossier-body">
+        <span class="eyebrow">Your Identity</span>
+        <h1 class="display-title">${people[me.chr][0]}</h1>
+        <p class="quote">“${people[me.chr][1]}”</p>
       </div>
     </section>
-    <div class="flex items-center justify-between gap-2 px-1">
-      <p class="text-xs text-on-surface-variant">Tick each card you have seen. Tap again to undo.</p>
-      <span class="shrink-0 px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-mono text-xs text-primary tabular-nums">${me.seen.length} / 27 seen</span>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px">
+      <p style="font-size:12px;color:var(--muted)">Tick each card you have seen. Tap again to undo.</p>
+      <span class="badge-pill">${me.seen.length} / 27 seen</span>
     </div>
-    <p id="msg" class="text-error text-sm empty:hidden"></p>
+    <p id="msg" class="err"></p>
     ${group('Suspects',0,12)}${group('Weapons',12,19)}${group('Rooms',19,27)}`;
 }
 
-const cardFrame = inner => `<div class="m-auto shrink-0 w-full max-w-[360px] min-h-[82vh] p-6 rounded-xl border-2 border-secondary flex flex-col items-center justify-between text-center bg-paper text-on-paper">${inner}</div>`;
+const cardFrame = inner => `<div class="card-frame">${inner}</div>`;
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -201,28 +570,28 @@ document.addEventListener('click', async e => {
   if ('close' in d) return void (show.hidden = true);
   if ('show' in d) {
     show.innerHTML = cardFrame(`
-      <div class="flex flex-col items-center gap-2">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
         <div class="mini-pic">${pic(mine.chr)}</div>
-        <h1 class="font-headline text-xl text-secondary">${people[mine.chr][0]} reveals:</h1>
+        <h1 class="paper-sub">${people[mine.chr][0]} reveals:</h1>
       </div>
-      <div class="big flex flex-col items-center gap-4 my-4">
+      <div class="big" style="display:flex;flex-direction:column;align-items:center;gap:16px">
         ${pic(+d.show)}
-        <h1 class="font-display text-3xl text-on-paper">${names[+d.show]}</h1>
+        <h1 class="paper-title">${names[+d.show]}</h1>
       </div>
-      <button class="w-full min-h-[48px] px-6 py-3 rounded-lg border-2 border-secondary bg-paper text-secondary font-label font-semibold text-sm hover:bg-secondary hover:text-on-secondary transition" data-close>Hide card</button>`);
+      <button class="btn-paper-outline" data-close>Hide card</button>`);
     return void (show.hidden = false);
   }
   if ('mark' in d) {
     const i = +d.mark, has = !mine.seen.includes(i);
     show.innerHTML = cardFrame(`
-      <h1 class="font-headline text-2xl text-secondary pt-2">${has?'Mark as seen?':'Remove the tick?'}</h1>
-      <div class="big flex flex-col items-center gap-4 my-4">
+      <h1 class="paper-sub" style="padding-top:8px">${has?'Mark as seen?':'Remove the tick?'}</h1>
+      <div class="big" style="display:flex;flex-direction:column;align-items:center;gap:16px">
         ${pic(i)}
-        <h1 class="font-display text-3xl text-on-paper">${names[i]}</h1>
+        <h1 class="paper-title">${names[i]}</h1>
       </div>
-      <div class="w-full flex flex-col gap-2">
-        <button class="w-full min-h-[48px] px-6 py-3 rounded-lg bg-secondary text-on-secondary font-label font-semibold text-sm hover:opacity-90 transition" data-yes="${i}" data-has="${has?1:''}">${has?'Yes, I have seen it':'Yes, remove it'}</button>
-        <button class="w-full min-h-[48px] px-6 py-3 rounded-lg border-2 border-secondary bg-paper text-secondary font-label font-semibold text-sm" data-close>Cancel</button>
+      <div style="width:100%;display:flex;flex-direction:column;gap:8px">
+        <button class="btn-paper-fill" data-yes="${i}" data-has="${has?1:''}">${has?'Yes, I have seen it':'Yes, remove it'}</button>
+        <button class="btn-paper-outline" data-close>Cancel</button>
       </div>`);
     return void (show.hidden = false);
   }
@@ -249,6 +618,4 @@ if (window.supabase && !URL_.includes('YOUR-')) {
 } else app.textContent = 'Add your Supabase URL and publishable key in index.html, then reload.';
 </script>
 <script src="party.js"></script>
-
-
 </body></html>

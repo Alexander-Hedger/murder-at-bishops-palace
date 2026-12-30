@@ -12,14 +12,14 @@ const events = [
  ['Pinkies Up, Standards High','Pinky raised whenever holding glass or phone. Drop it: 1 sip.']];
 
 const panel = document.createElement('main'), tabs = document.createElement('nav');
-panel.className = 'w-full max-w-[460px] mx-auto flex flex-col gap-5';
-tabs.className = 'sticky top-0 z-20 bg-surface w-full max-w-[460px] mx-auto pb-3 mb-3 border-b border-outline-variant';
-tabs.innerHTML = `<div role="tablist" class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-surface-container-low border border-outline-variant">
-  <button data-tab="cards" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2 rounded font-label text-sm font-semibold transition">
-    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">style</span><span>My Cards</span>
+panel.className = 'shell';
+tabs.className = 'tabs-bar';
+tabs.innerHTML = `<div role="tablist" class="tablist">
+  <button type="button" data-tab="cards" class="tab-btn active">
+    <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">style</span><span>My Cards</span>
   </button>
-  <button data-tab="round" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2 rounded font-label text-sm font-semibold transition">
-    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hourglass_top</span><span>This Round</span>
+  <button type="button" data-tab="round" class="tab-btn">
+    <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">hourglass_top</span><span>This Round</span>
   </button>
 </div>`;
 app.before(tabs, panel); panel.hidden = tabs.hidden = true;
@@ -27,8 +27,7 @@ const tab = n => {
   const isRound = n === 'round';
   panel.hidden = !isRound; app.hidden = isRound;
   tabs.querySelectorAll('[data-tab]').forEach(b => {
-    const active = b.dataset.tab === n;
-    b.className = `inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2 rounded font-label text-sm font-semibold transition ${active ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'}`;
+    b.classList.toggle('active', b.dataset.tab === n);
   });
 };
 tab('cards');
@@ -50,133 +49,129 @@ async function poll(){
 }
 
 const btn = (label, attr, off, tone='primary') => {
-  const cls = tone === 'danger'
-    ? 'bg-secondary text-on-secondary border border-outline'
-    : tone === 'secondary'
-      ? 'bg-surface-container text-primary border border-outline-variant hover:border-primary'
-      : 'bg-primary text-on-primary';
-  return `<button class="w-full min-h-[46px] px-4 py-2.5 rounded-lg font-label text-sm font-semibold transition hover:opacity-90 disabled:opacity-40 ${cls}" ${attr} ${off?'disabled':''}>${label}</button>`;
+  const cls = tone === 'danger' ? 'btn-danger' : tone === 'secondary' ? 'btn-secondary' : 'btn-primary';
+  return `<button type="button" class="btn ${cls}" ${attr} ${off?'disabled':''}>${label}</button>`;
 };
-const picker = () => `<div class="flex flex-col gap-2">` + [[0,12],[12,19],[19,27]].map(([a,b],i) =>
-  `<select class="w-full min-h-[46px] px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body text-sm" data-pick="${i}">${names.slice(a,b).map((x,k)=>`<option value="${a+k}" ${choice[i]===a+k?'selected':''}>${x}</option>`).join('')}</select>`).join('') + `</div>`;
+const picker = () => `<div style="display:flex;flex-direction:column;gap:8px">` + [[0,12],[12,19],[19,27]].map(([a,b],i) =>
+  `<select class="field" data-pick="${i}">${names.slice(a,b).map((x,k)=>`<option value="${a+k}" ${choice[i]===a+k?'selected':''}>${x}</option>`).join('')}</select>`).join('') + `</div>`;
 const who = c => people[c][0];
 
 function draw(){
   const p = s.phase; let h = '';
   if (s.wrong !== null) {
-    h += `<article class="p-4 rounded-xl bg-secondary-container border border-secondary flex flex-col gap-1">
-      <h2 class="font-headline text-xl text-on-secondary-container">${who(s.wrong)} was wrong</h2>
-      <p class="text-sm text-on-secondary-container">2 shots and the dunce hat.</p>
+    h += `<article class="card card-wine">
+      <h2 class="display-title" style="font-size:20px;color:var(--wine-text)">${who(s.wrong)} was wrong</h2>
+      <p style="font-size:14px">2 shots and the dunce hat.</p>
     </article>`;
   }
   if (p === 'lobby') {
-    h += `<section class="p-5 rounded-xl bg-surface-container border border-outline-variant text-center flex flex-col gap-2">
-      <span class="font-label text-xs uppercase tracking-wider text-primary">Waiting in the Parlour</span>
-      <h1 class="font-display text-3xl text-primary">${s.joined} of 12 have arrived</h1>
-      <p class="text-sm text-on-surface-variant">Introduce yourself and shout your alibi.</p>
+    h += `<section class="card" style="text-align:center;padding:20px">
+      <span class="eyebrow">Waiting in the Parlour</span>
+      <h1 class="display-title" style="font-size:28px">${s.joined} of 12 have arrived</h1>
+      <p style="font-size:14px;color:var(--muted)">Introduce yourself and shout your alibi.</p>
     </section>`;
   }
   if (p === 'move' || p === 'round') {
-    h += `<section class="flex items-center justify-between gap-3 p-4 rounded-xl bg-surface-container border border-outline-variant">
-      <div class="flex flex-col gap-0.5">
-        <span class="font-label text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">${p==='move'?'Move Phase':'Investigation Phase'}</span>
-        <h1 class="font-display text-2xl text-primary">Round ${s.round} of 12</h1>
+    h += `<section class="round-banner">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <span class="eyebrow eyebrow-muted">${p==='move'?'Move Phase':'Investigation Phase'}</span>
+        <h1 class="display-title">Round ${s.round} of 12</h1>
       </div>
-      <div class="px-3 py-1.5 rounded-lg bg-surface-container-low border border-primary flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">timer</span>
-        <span id="clock" class="font-mono text-lg font-semibold text-primary tabular-nums"></span>
+      <div class="clock-pill">
+        <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">timer</span>
+        <span id="clock"></span>
       </div>
     </section>`;
   }
   if (s.accuser !== null) {
-    h += `<section class="p-4 rounded-xl bg-secondary-container border border-secondary flex flex-col gap-3">
-      <h2 class="font-headline text-2xl text-on-secondary-container">${who(s.accuser)} is heading to the Hallway</h2>
-      <p class="text-sm text-on-secondary-container">The clock is paused.</p>
+    h += `<section class="card card-wine">
+      <h2 class="display-title" style="font-size:22px;color:var(--wine-text)">${who(s.accuser)} is heading to the Hallway</h2>
+      <p style="font-size:14px">The clock is paused.</p>
       ${s.accuser === s.chr ? picker() + btn('Make my accusation','data-guess',false,'primary') : ''}
     </section>`;
   } else if (p === 'move') {
-    h += `<section class="flex flex-col gap-2.5">
-      <h2 class="font-headline text-xl text-primary border-b border-primary pb-1">Choose a Room</h2>
-      <p class="text-xs text-on-surface-variant">Get to a room, then tap it.</p>
-      <div class="grid grid-cols-2 gap-2.5">` + rooms.map((r,i) => {
+    h += `<section style="display:flex;flex-direction:column;gap:10px">
+      <div class="sec-head"><h2>Choose a Room</h2></div>
+      <p style="font-size:12px;color:var(--muted)">Get to a room, then tap it.</p>
+      <div class="grid-2">` + rooms.map((r,i) => {
         const active = s.room === i, full = s.counts[i] >= 3 && !active;
-        return `<button class="p-3.5 rounded-xl border text-left flex flex-col justify-between gap-2 min-h-[92px] transition ${active ? 'bg-surface-container-high border-primary' : 'bg-surface-container border-outline-variant hover:border-primary'} disabled:opacity-40" data-room="${i}" ${full?'disabled':''}>
+        return `<button type="button" class="room-card ${active?'active':''}" data-room="${i}" ${full?'disabled':''}>
           <div>
-            <div class="font-title text-sm font-semibold ${active?'text-primary':'text-on-surface'}">${r}</div>
-            <div class="font-mono text-xs text-on-surface-variant tabular-nums mt-0.5">${s.counts[i]} / 3 guests</div>
+            <div class="room-name">${r}</div>
+            <div class="mono-pill" style="margin-top:4px">${s.counts[i]} / 3 guests</div>
           </div>
-          <div class="flex items-center justify-between text-xs font-label font-semibold ${active?'text-primary':'text-on-surface-variant'}">
+          <div class="room-foot">
             <span>${active?'Your Room':full?'Full':'Open'}</span>
-            ${active?'<span class="material-symbols-outlined text-[18px]" style="font-variation-settings:\'FILL\' 1;" aria-hidden="true">check_circle</span>':''}
+            ${active?'<span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:\'FILL\' 1;" aria-hidden="true">check_circle</span>':''}
           </div>
         </button>`;
       }).join('') + `</div></section>`;
   } else if (p === 'round') {
-    h += `<article class="p-4 rounded-xl bg-secondary-container border border-secondary flex flex-col gap-1.5">
-      <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-on-secondary-container text-[20px]" aria-hidden="true">local_bar</span>
-        <h2 class="font-title text-base font-semibold text-on-secondary-container">Speakeasy: ${rooms[s.speak]}</h2>
+    h += `<article class="card card-wine">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">local_bar</span>
+        <h2 style="font-size:16px;font-weight:600">Speakeasy: ${rooms[s.speak]}</h2>
       </div>
-      <p class="text-sm text-on-secondary-container">Contraband spotted, all guests there drink 1 sip now!</p>
+      <p style="font-size:14px">Contraband spotted, all guests there drink 1 sip now!</p>
     </article>`;
     if (s.room !== null) {
-      h += `<div class="p-3.5 rounded-xl bg-surface-container border border-outline-variant text-sm text-on-surface">
-        You are in the <strong class="text-primary font-semibold">${rooms[s.room]}</strong>. Suggest the <strong class="text-primary font-semibold">${names[19+2*s.room]}</strong> or the <strong class="text-primary font-semibold">${names[20+2*s.room]}</strong>.
+      h += `<div class="card" style="padding:14px 16px;font-size:14px">
+        <p>You are in the <strong style="color:var(--brass)">${rooms[s.room]}</strong>. Suggest the <strong style="color:var(--brass)">${names[19+2*s.room]}</strong> or the <strong style="color:var(--brass)">${names[20+2*s.room]}</strong>.</p>
       </div>`;
     }
-    if (s.round === 1) h += '<p class="text-xs text-on-surface-variant px-1">Warm-up: Suggestions only.</p>';
+    if (s.round === 1) h += '<p style="font-size:12px;color:var(--muted);padding:0 2px">Warm-up: Suggestions only.</p>';
     if (s.event !== null) {
-      h += `<article class="p-4 rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-headline text-xl text-primary">${events[s.event][0]}</h2>
-          <span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Parlour Rule</span>
+      h += `<article class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <h2 class="display-title" style="font-size:20px">${events[s.event][0]}</h2>
+          <span class="eyebrow eyebrow-muted">Parlour Rule</span>
         </div>
-        <p class="text-sm text-on-surface">${events[s.event][1]}</p>
+        <p style="font-size:14px">${events[s.event][1]}</p>
       </article>`;
     }
     if (s.round % 2 === 0) {
-      h += `<section class="flex flex-col gap-2">
-        <div class="flex items-baseline justify-between border-b border-primary pb-1">
-          <h2 class="font-headline text-2xl text-primary">Gossip</h2>
-          <span class="font-label text-xs text-on-surface-variant">Ask aloud, then tap</span>
+      h += `<section style="display:flex;flex-direction:column;gap:8px">
+        <div class="sec-head">
+          <h2>Gossip</h2>
+          <span style="font-size:12px;color:var(--muted)">Ask aloud, then tap</span>
         </div>` +
-        (s.picked ? '<p class="text-sm text-on-surface-variant">You have gossiped this round.</p>' :
-          s.mates.length ? s.mates.map(c => btn(who(c), `data-gossip="${c}"`, false, 'secondary')).join('') : '<p class="text-sm text-on-surface-variant">Nobody is in your room.</p>') +
+        (s.picked ? '<p style="font-size:14px;color:var(--muted)">You have gossiped this round.</p>' :
+          s.mates.length ? s.mates.map(c => btn(who(c), `data-gossip="${c}"`, false, 'secondary')).join('') : '<p style="font-size:14px;color:var(--muted)">Nobody is in your room.</p>') +
       `</section>`;
     }
   } else if (p === 'finale') {
-    h += `<section class="p-4 rounded-xl bg-surface-container border border-primary flex flex-col gap-3">
-      <h1 class="font-display text-2xl text-primary">Final guess</h1>
-      ${s.final ? '<p class="text-sm text-on-surface-variant">Locked in. Wait for the envelope.</p>' : picker() + btn('Lock in my guess','data-guess')}
+    h += `<section class="card card-brass">
+      <h1 class="display-title" style="font-size:24px">Final guess</h1>
+      ${s.final ? '<p style="font-size:14px;color:var(--muted)">Locked in. Wait for the envelope.</p>' : picker() + btn('Lock in my guess','data-guess')}
     </section>`;
   } else if (p === 'over') {
     const env = s.envelope;
-    h += `<section class="p-5 rounded-xl bg-paper text-on-paper border-2 border-secondary flex flex-col gap-3 text-center">
-      <span class="font-label text-xs uppercase tracking-widest text-secondary">Case Closed</span>
-      <h1 class="font-display text-3xl text-on-paper">The envelope</h1>
-      <p class="font-headline text-lg text-secondary">${env.map(i=>names[i]).join(' · ')}</p>
+    h += `<section class="card" style="background:var(--paper);color:var(--ink);border:2px solid var(--wine);text-align:center;padding:20px">
+      <span class="eyebrow" style="color:var(--wine)">Case Closed</span>
+      <h1 class="paper-title">The envelope</h1>
+      <p class="paper-sub" style="font-size:18px">${env.map(i=>names[i]).join(' · ')}</p>
       ${s.winner !== null
-        ? `<h2 class="font-headline text-xl text-on-paper">${who(s.winner)} solved it!</h2><p class="text-sm">Everyone else takes 1 shot. The winner hands out 3 bonus shots.</p>`
-        : `<h2 class="font-headline text-xl text-on-paper">${s.final && String(s.final) === String(env) ? 'You solved it!' : 'Wrong: take 1 shot'}</h2>`}
-      <div class="pt-2 border-t border-secondary/30">
-        <h2 class="font-headline text-xl text-secondary">${who(env[0])} is the murderer</h2>
-        <p class="text-xs mt-1">1 extra shot (water or non-alcoholic is fine).</p>
+        ? `<h2 class="paper-title" style="font-size:20px">${who(s.winner)} solved it!</h2><p style="font-size:14px">Everyone else takes 1 shot. The winner hands out 3 bonus shots.</p>`
+        : `<h2 class="paper-title" style="font-size:20px">${s.final && String(s.final) === String(env) ? 'You solved it!' : 'Wrong: take 1 shot'}</h2>`}
+      <div style="padding-top:10px;border-top:1px solid rgba(122,32,48,0.3)">
+        <h2 class="paper-sub" style="font-size:20px">${who(env[0])} is the murderer</h2>
+        <p style="font-size:12px;margin-top:4px">1 extra shot (water or non-alcoholic is fine).</p>
       </div>
     </section>`;
   }
   if (s.dunce && p !== 'over') {
-    h += '<p class="p-3 rounded-lg bg-surface-container-low border border-outline-variant text-xs text-on-surface-variant">Dunce: no Suggestions or early accusations. Keep flashing cards and gossiping.</p>';
+    h += '<p class="card card-low" style="padding:12px;font-size:12px;color:var(--muted)">Dunce: no Suggestions or early accusations. Keep flashing cards and gossiping.</p>';
   } else if ((p === 'move' || p === 'round') && s.accuser === null) {
-    h += `<section class="pt-3 border-t border-outline-variant flex flex-col gap-2">${btn('Heading to Hallway','data-hall',false,'danger')}</section>`;
+    h += `<section style="padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">${btn('Heading to Hallway','data-hall',false,'danger')}</section>`;
   }
 
   const open = panel.querySelector('details')?.open ? 'open' : '';
-  h += '<details '+open+' class="mt-4 p-4 rounded-xl bg-surface-container-low border border-outline-variant"><summary class="font-label text-xs uppercase tracking-wider text-on-surface-variant cursor-pointer select-none">Host controls</summary><div class="flex flex-col gap-2 pt-3">';
-  if (!code) h += '<input id="hcode" type="password" placeholder="Host code" class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface border border-outline-variant text-on-surface text-sm">' + btn('Unlock','data-unlock',false,'secondary');
+  h += '<details '+open+' class="card card-low" style="margin-top:8px"><summary>Host controls</summary><div style="display:flex;flex-direction:column;gap:8px;padding-top:12px">';
+  if (!code) h += '<input id="hcode" type="password" placeholder="Host code" class="field">' + btn('Unlock','data-unlock',false,'secondary');
   else if (s.accuser !== null) h += btn('Cancel stuck accusation','data-host="unstick"',false,'secondary');
   else if (p !== 'over') h += btn({lobby:'Start round 1', move:'Round Begins', round:s.round<12?'Next move phase':'Go to final guesses', finale:'Open the envelope'}[p], 'data-host="next"', false, 'secondary');
   if (code) h += btn('Start a new game','data-restart',false,'danger');
-  panel.innerHTML = h + '</div></details><p id="pmsg" class="text-error text-sm empty:hidden"></p>';
+  panel.innerHTML = h + '</div></details><p id="pmsg" class="err"></p>';
   tick();
 }
 
@@ -209,14 +204,14 @@ document.addEventListener('click', async e => {
     if (d.gossip) {
       const got = await rpc('gossip', {t:token, partner:+d.gossip});
       show.innerHTML = cardFrame(`
-        <div class="flex flex-col items-center gap-2">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
           <div class="mini-pic">${pic(+d.gossip)}</div>
-          <h1 class="font-headline text-xl text-secondary">${who(+d.gossip)} whispers:</h1>
+          <h1 class="paper-sub">${who(+d.gossip)} whispers:</h1>
         </div>
-        <div class="flex flex-col items-center gap-4 my-4">
-          ${got.map(i=>`<div class="whisper flex flex-col items-center gap-2">${pic(i)}<h1 class="font-display text-2xl text-on-paper">${names[i]}</h1></div>`).join('') || '<p class="text-base text-on-paper">Nothing new to tell.</p>'}
+        <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+          ${got.map(i=>`<div class="whisper" style="display:flex;flex-direction:column;align-items:center;gap:8px">${pic(i)}<h1 class="paper-title" style="font-size:24px">${names[i]}</h1></div>`).join('') || '<p style="font-size:16px">Nothing new to tell.</p>'}
         </div>
-        <button class="w-full min-h-[48px] px-6 py-3 rounded-lg border-2 border-secondary bg-paper text-secondary font-label font-semibold text-sm hover:bg-secondary hover:text-on-secondary transition" data-close>Done</button>`);
+        <button class="btn-paper-outline" data-close>Done</button>`);
       show.hidden = false; load();
     }
     await poll();
